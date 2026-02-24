@@ -2,19 +2,18 @@ const LoginPage = require('../../pages/login.page');
 const ProductsPage = require('../../pages/products.page');
 
 describe('Login Tests', () => {
-    beforeEach(async () => {
-        // Terminate the app
-        await driver.execute('mobile: terminateApp', { appId: 'com.swaglabsmobileapp' });
+    let loginPage;
+    let productsPage;
 
-        // Launch the app
+    beforeEach(async () => {
+        loginPage = new LoginPage(driver);
+        productsPage = new ProductsPage(driver);
+        await driver.execute('mobile: terminateApp', { appId: 'com.swaglabsmobileapp' });
         await driver.execute('mobile: activateApp', { appId: 'com.swaglabsmobileapp' });
     });
 
     describe('Happy Path', () => {
         it('should login successfully and display products page', async () => {
-
-            const loginPage = new LoginPage();
-            const productsPage = new ProductsPage();
 
             await loginPage.login('standard_user','secret_sauce');
             
@@ -26,12 +25,10 @@ describe('Login Tests', () => {
     describe('Edge Cases - Invalid Credentials', () => {
         it('should show error message for invalid credentials', async () => {
 
-            const loginPage = new LoginPage();
-            const productsPage = new ProductsPage();
-
             await loginPage.login('invalid_user','invalid_password');
             
-            await expect(loginPage.invalidCredentialsMessage).toBeDisplayed();
+            const errorText = await loginPage.errorMessage.getText();
+            expect(errorText).toContain('Username and password do not match any user in this service.');
             await expect(productsPage.productsTitle).not.toBeDisplayed();
         });
 
@@ -40,12 +37,10 @@ describe('Login Tests', () => {
     describe('Edge Cases - Locked Out User', () => {
         it('should show error message for locked out user', async () => {
 
-            const loginPage = new LoginPage();
-            const productsPage = new ProductsPage();
-
             await loginPage.login('locked_out_user','secret_sauce');
             
-            await expect(loginPage.lockedOutUserMessage).toBeDisplayed();
+            const errorText = await loginPage.errorMessage.getText();
+            expect(errorText).toContain('Sorry, this user has been locked out.');
             await expect(productsPage.productsTitle).not.toBeDisplayed();
         });
 
@@ -54,12 +49,10 @@ describe('Login Tests', () => {
     describe('Edge Cases - Empty Credentials - Username', () => {
         it('should show error message for empty username', async () => {
 
-            const loginPage = new LoginPage();
-            const productsPage = new ProductsPage();
-
             await loginPage.login('','secret_sauce');
             
-            await expect(loginPage.usernameEmptyMessage).toBeDisplayed();
+            const errorText = await loginPage.errorMessage.getText();
+            expect(errorText).toContain('Username is required');
             await expect(productsPage.productsTitle).not.toBeDisplayed();
         });
 
@@ -68,12 +61,10 @@ describe('Login Tests', () => {
     describe('Edge Cases - Empty Credentials - Password', () => {
         it('should show error message for empty password', async () => {
 
-            const loginPage = new LoginPage();
-            const productsPage = new ProductsPage();
-
             await loginPage.login('standard_user','');
             
-            await expect(loginPage.passwordEmptyMessage).toBeDisplayed();
+            const errorText = await loginPage.errorMessage.getText();
+            expect(errorText).toContain('Password is required');
             await expect(productsPage.productsTitle).not.toBeDisplayed();
         });
 

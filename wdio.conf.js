@@ -23,8 +23,16 @@ exports.config = {
 
     framework: 'mocha',
     mochaOpts: {
-        timeout: 60000
+    ui: 'bdd',
+    timeout: 60000
     },
+
+    expect: {
+        wait: 10000,
+        interval: 500
+    },
+
+    waitforTimeout: 10000,
 
     reporters: ['spec'],
 
